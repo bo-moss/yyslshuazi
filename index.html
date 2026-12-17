@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>燕云花字生成器</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-muted: #f8f9fb;
+      --border: #e2e6ed;
+      --text: #1f2430;
+      --text-secondary: #5c6475;
+      --primary: #2f6fed;
+      --primary-hover: #245cd0;
+      --danger: #d9383a;
+      --danger-bg: #fff2f2;
+      --success: #1b8a5a;
+      --success-bg: #edf9f3;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: #ffffff;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .radio-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .color-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .color-pickers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .picker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 28px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .hex-input {
+      width: 84px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--text);
+      text-transform: lowercase;
+    }
+
+    select {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--text);
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .scene-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scene-tools-right {
+      justify-content: flex-end;
+    }
+
+    .help-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: help;
+      user-select: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .output-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-area {
+      min-height: 110px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 16px;
+      line-height: 1.7;
+      word-break: break-all;
+      white-space: pre-wrap;
+      background: #141518;
+      color: #ffffff;
+      transition: background 0.15s;
+    }
+
+    .preview-area.theme-ink {
+      background: #141518;
+    }
+
+    .preview-area.theme-jade {
+      background: linear-gradient(135deg, #284b44, #1d3632);
+    }
+
+    .preview-area.theme-indigo {
+      background: linear-gradient(135deg, #1c2d42, #141f2e);
+    }
+
+    .preview-area.theme-amber {
+      background: linear-gradient(135deg, #4a3820, #2e2214);
+    }
+
+    .preview-area.theme-crimson {
+      background: linear-gradient(135deg, #4a2328, #2d161a);
+    }
+
+    .code-area {
+      min-height: 110px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      word-break: break-all;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-bar.over-limit {
+      background: var(--danger-bg);
+      border-color: #f3c2c2;
+      color: var(--danger);
+    }
+
+    .status-bar.ok {
+      background: var(--success-bg);
+      border-color: #b7e4cf;
+      color: var(--success);
+    }
+
+    .copy-toast {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>燕云花字生成器</h1>
+        <span class="subtitle">格式：#小写颜色代码 + 文案</span>
+      </div>
+      <div class="segmented" role="tablist" aria-label="使用场景">
+        <button type="button" id="sceneChat" class="active" data-scene="chat">聊天频道（限108字）</button>
+        <button type="button" id="sceneSignature" data-scene="signature">个性签名（限35字）</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="field-row">
+        <div class="field-header">
+          <label class="label" for="inputText">输入文字</label>
+          <span class="hint" id="inputHint">纯色模式最多约 28 字；渐变模式每字占 8 字符，最多 4 字</span>
+        </div>
+        <textarea id="inputText" placeholder="在这里输入你想生成的文案...">燕云十六声</textarea>
+        <div class="scene-tools scene-tools-right">
+          <span class="hint">随机串子文案：</span>
+          <select id="copywritingTopic" aria-label="串子文案主题">
+            <option value="all">全部主题</option>
+            <option value="love">找侠缘</option>
+            <option value="master">找师傅</option>
+            <option value="apprentice">找徒弟</option>
+            <option value="clingy">只和我玩</option>
+            <option value="social">日常扩列</option>
+          </select>
+          <button type="button" class="btn" id="randomCopyBtn">随机生成一句</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <span class="label">色彩模式：</span>
+        <div class="radio-group">
+          <label class="radio-item">
+            <input type="radio" name="colorMode" value="solid" />
+            纯色模式
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="colorMode" value="gradient" checked />
+            渐变色模式
+          </label>
+          <label class="radio-item">
+            <input type="radio" name="colorMode" value="random" />
+            纯色随机字（按字变色）
+          </label>
+        </div>
+      </div>
+
+      <div class="color-box">
+        <div id="solidControls" class="color-pickers hidden">
+          <label class="picker-item">
+            <span>文字颜色：</span>
+            <input type="color" id="solidColorPicker" value="#ff6b81" />
+            <input type="text" id="solidColorHex" class="hex-input" value="#ff6b81" maxlength="7" />
+          </label>
+          <label class="picker-item">
+            <span>快捷纯色：</span>
+            <select id="solidPreset">
+              <option value="">自定义</option>
+              <option value="#ff6b81">桃夭粉 (#ff6b81)</option>
+              <option value="#ffd166">鎏金黄 (#ffd166)</option>
+              <option value="#70e000">竹青绿 (#70e000)</option>
+              <option value="#4cc9f0">天水蓝 (#4cc9f0)</option>
+              <option value="#b5179e">紫藤萝 (#b5179e)</option>
+              <option value="#ff4d4f">朱砂红 (#ff4d4f)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="gradientControls" class="color-pickers">
+          <label class="picker-item">
+            <span>起始颜色：</span>
+            <input type="color" id="startColorPicker" value="#9742ff" />
+            <input type="text" id="startColorHex" class="hex-input" value="#9742ff" maxlength="7" />
+          </label>
+          <label class="picker-item">
+            <span>结束颜色：</span>
+            <input type="color" id="endColorPicker" value="#ff8e7a" />
+            <input type="text" id="endColorHex" class="hex-input" value="#ff8e7a" maxlength="7" />
+          </label>
+          <label class="picker-item">
+            <span>快捷渐变：</span>
+            <select id="gradientPreset">
+              <option value="#9742ff,#ff8e7a">烈焰骄阳（炫紫-鲜橙）</option>
+              <option value="#4facfe,#00f2fe">沧海碧波（天蓝-青碧）</option>
+              <option value="#f6d365,#fda085">落日余晖（暖金-珊瑚）</option>
+              <option value="#ff758c,#ff7eb3">十里桃花（胭脂-樱粉）</option>
+              <option value="#a18cd1,#fbc2eb">烟雨江南（淡紫-藕粉）</option>
+              <option value="#43e97b,#38f9d7">翠竹清风（嫩绿-薄荷）</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="randomControls" class="color-pickers hidden">
+          <span class="hint">每个非空白字符将随机分配一个鲜明的小写十六进制颜色代码。</span>
+          <button type="button" class="btn" id="rerollBtn">重新随机配色</button>
+        </div>
+      </div>
+
+      <div class="scene-tools">
+        <span class="hint">选中部分文字上色：</span>
+        <input type="color" id="partColorPicker" value="#ffd166" aria-label="局部文字颜色" />
+        <input type="text" id="partColorHex" class="hex-input" value="#ffd166" maxlength="7" aria-label="局部文字十六进制颜色" />
+        <button type="button" class="btn" id="applyPartColorBtn">应用到选中文字</button>
+        <button type="button" class="btn" id="clearPartColorBtn">清除局部颜色</button>
+        <span id="partColorHint" class="hint"></span>
+      </div>
+    </section>
+
+    <section class="output-grid">
+      <div class="panel">
+        <div class="field-header">
+          <span class="label">实时预览效果</span>
+          <select id="previewBgSelect" aria-label="预览背景色系">
+            <option value="theme-ink">聊天黑底 / 玄墨黑</option>
+            <option value="theme-jade">名片色系：青绿烟雨</option>
+            <option value="theme-indigo">名片色系：靛青夜色</option>
+            <option value="theme-amber">名片色系：暖金黄沙</option>
+            <option value="theme-crimson">名片色系：朱红粉黛</option>
+          </select>
+        </div>
+        <div id="previewArea" class="preview-area"></div>
+      </div>
+
+      <div class="panel">
+        <div class="field-header">
+          <span class="label">花字源码</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="copyToast" class="copy-toast">已复制</span>
+            <span class="help-icon" title="智能合并邻近色">?</span>
+            <button type="button" class="btn" id="smartMergeBtn" aria-pressed="false" title="合并肉眼相近的相邻色号以减少字符数">智能并色</button>
+            <button type="button" class="btn btn-primary" id="copyBtn">一键复制</button>
+          </div>
+        </div>
+        <div id="codeArea" class="code-area"></div>
+        <div id="statusBar" class="status-bar ok">
+          <span id="charCountText">当前总字符数：0 / 35</span>
+          <span id="limitTip">符合个性签名长度限制</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const SIGNATURE_LIMIT = 35;
+      const CHAT_LIMIT = 108;
+
+      const state = {
+        scene: "chat",
+        mode: "gradient",
+        solidColor: "#ff6b81",
+        startColor: "#9742ff",
+        endColor: "#ff8e7a",
+        previewTheme: "theme-ink",
+        randomSeed: 1,
+        partColor: "#ffd166",
+        lastText: "燕云十六声",
+        charOverrides: [],
+        smartMerge: false
+      };
+
+      const COPYWRITING_BANK = {
+        love: [
+          "在线蹲一个能天天一起跑图的侠缘",
+          "侠缘申请表已备好，就差你签字了",
+          "清河的风好大，什么时候能吹来我的侠缘",
+          "不打架不抢怪，只想找个侠缘看风景"
+        ],
+        master: [
+          "有好心师傅捡走这只迷路小燕子吗",
+          "在线求一位不嫌我菜的绝世好师傅",
+          "师傅你在哪，徒儿连奇术都不会按了",
+          "可甜可咸自带干粮，求个师傅带飞"
+        ],
+        apprentice: [
+          "收个话多不咕咕的徒弟，包教包会",
+          "出师送全套攻略，有乖徒弟来报到吗",
+          "门下空虚，急招一名能陪聊的关门弟子",
+          "收徒啦，只要肯上线怎么都好说"
+        ],
+        clingy: [
+          "能不能只和我玩呀",
+          "今天也只准跟我一个人组队",
+          "别去别人世界了，留在我这里好不好",
+          "上线第一件事就是来找我，不许偷跑"
+        ],
+        social: [
+          "有没有活人，来个话多的陪我清体力",
+          "本人非常好说话，欢迎随时来我世界串门",
+          "求扩列！打本拍照挂机样样都行",
+          "在线等一个有缘人一起去开封逛街"
+        ]
+      };
+
+      const el = {
+        sceneSignature: document.getElementById("sceneSignature"),
+        sceneChat: document.getElementById("sceneChat"),
+        inputText: document.getElementById("inputText"),
+        inputHint: document.getElementById("inputHint"),
+        modeRadios: document.querySelectorAll('input[name="colorMode"]'),
+        solidControls: document.getElementById("solidControls"),
+        gradientControls: document.getElementById("gradientControls"),
+        randomControls: document.getElementById("randomControls"),
+        solidColorPicker: document.getElementById("solidColorPicker"),
+        solidColorHex: document.getElementById("solidColorHex"),
+        solidPreset: document.getElementById("solidPreset"),
+        startColorPicker: document.getElementById("startColorPicker"),
+        startColorHex: document.getElementById("startColorHex"),
+        endColorPicker: document.getElementById("endColorPicker"),
+        endColorHex: document.getElementById("endColorHex"),
+        gradientPreset: document.getElementById("gradientPreset"),
+        rerollBtn: document.getElementById("rerollBtn"),
+        copywritingTopic: document.getElementById("copywritingTopic"),
+        randomCopyBtn: document.getElementById("randomCopyBtn"),
+        partColorPicker: document.getElementById("partColorPicker"),
+        partColorHex: document.getElementById("partColorHex"),
+        applyPartColorBtn: document.getElementById("applyPartColorBtn"),
+        clearPartColorBtn: document.getElementById("clearPartColorBtn"),
+        partColorHint: document.getElementById("partColorHint"),
+        previewBgSelect: document.getElementById("previewBgSelect"),
+        previewArea: document.getElementById("previewArea"),
+        codeArea: document.getElementById("codeArea"),
+        statusBar: document.getElementById("statusBar"),
+        charCountText: document.getElementById("charCountText"),
+        limitTip: document.getElementById("limitTip"),
+        smartMergeBtn: document.getElementById("smartMergeBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+        copyToast: document.getElementById("copyToast")
+      };
+
+      function normalizeHex(val, fallback) {
+        const cleaned = val.trim().toLowerCase();
+        if (/^#[0-9a-f]{6}$/.test(cleaned)) {
+          return cleaned;
+        }
+        return fallback;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+        return "#" + toHex(r) + toHex(g) + toHex(b);
+      }
+
+      function interpolateColor(hex1, hex2, t) {
+        const c1 = hexToRgb(hex1);
+        const c2 = hexToRgb(hex2);
+        return rgbToHex(
+          c1.r + (c2.r - c1.r) * t,
+          c1.g + (c2.g - c1.g) * t,
+          c1.b + (c2.b - c1.b) * t
+        );
+      }
+
+      function colorDistance(hex1, hex2) {
+        const c1 = hexToRgb(hex1);
+        const c2 = hexToRgb(hex2);
+        const rMean = (c1.r + c2.r) / 2;
+        const dr = c1.r - c2.r;
+        const dg = c1.g - c2.g;
+        const db = c1.b - c2.b;
+        return Math.sqrt(
+          (2 + rMean / 256) * dr * dr +
+          4 * dg * dg +
+          (2 + (255 - rMean) / 256) * db * db
+        );
+      }
+
+      function seededRandomColor(index, seed) {
+        const hue = ((index * 137.508 + seed * 53) % 360);
+        const s = 0.78;
+        const l = 0.64;
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+        const m = l - c / 2;
+        let r = 0, g = 0, b = 0;
+        if (hue < 60) { r = c; g = x; }
+        else if (hue < 120) { r = x; g = c; }
+        else if (hue < 180) { g = c; b = x; }
+        else if (hue < 240) { g = x; b = c; }
+        else if (hue < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+      }
+
+      function syncOverrides(oldText, newText) {
+        const oldChars = Array.from(oldText);
+        const newChars = Array.from(newText);
+        let prefix = 0;
+        while (prefix < oldChars.length && prefix < newChars.length && oldChars[prefix] === newChars[prefix]) {
+          prefix += 1;
+        }
+        let oldSuffix = oldChars.length - 1;
+        let newSuffix = newChars.length - 1;
+        while (oldSuffix >= prefix && newSuffix >= prefix && oldChars[oldSuffix] === newChars[newSuffix]) {
+          oldSuffix -= 1;
+          newSuffix -= 1;
+        }
+        const nextOverrides = new Array(newChars.length).fill(null);
+        for (let i = 0; i < prefix; i += 1) {
+          nextOverrides[i] = state.charOverrides[i] || null;
+        }
+        const suffixCount = oldChars.length - 1 - oldSuffix;
+        for (let i = 0; i < suffixCount; i += 1) {
+          nextOverrides[newChars.length - 1 - i] = state.charOverrides[oldChars.length - 1 - i] || null;
+        }
+        state.charOverrides = nextOverrides;
+        state.lastText = newText;
+      }
+
+      function utf16RangeToCharRange(text, start16, end16) {
+        const startChar = Array.from(text.slice(0, start16)).length;
+        const endChar = Array.from(text.slice(0, end16)).length;
+        return [startChar, endChar];
+      }
+
+      function compressGradientColors(colors, overrides, maxColors) {
+        const total = colors.length;
+        if (total === 0) return [];
+
+        const result = colors.slice();
+        const distThreshold = 68;
+        let lastColor = null;
+        for (let i = 0; i < total; i += 1) {
+          if (!colors[i]) continue;
+          if (overrides[i]) {
+            lastColor = overrides[i];
+            continue;
+          }
+          if (lastColor && colorDistance(colors[i], lastColor) < distThreshold) {
+            result[i] = lastColor;
+          } else {
+            lastColor = colors[i];
+          }
+        }
+        return result;
+      }
+
+      function buildResult() {
+        const text = el.inputText.value;
+        if (!text) {
+          return { code: "", segments: [] };
+        }
+
+        const chars = Array.from(text);
+        const visibleIndices = [];
+        chars.forEach((ch, idx) => {
+          if (!/\s/.test(ch)) {
+            visibleIndices.push(idx);
+          }
+        });
+
+        const totalVisible = visibleIndices.length;
+        let visibleCursor = 0;
+        const rawColors = new Array(chars.length).fill(null);
+
+        chars.forEach((ch, idx) => {
+          if (/\s/.test(ch)) return;
+          let baseColor;
+          if (state.mode === "solid") {
+            baseColor = state.solidColor.toLowerCase();
+          } else if (state.mode === "gradient") {
+            const t = totalVisible <= 1 ? 0 : visibleCursor / (totalVisible - 1);
+            baseColor = interpolateColor(state.startColor, state.endColor, t);
+          } else {
+            baseColor = seededRandomColor(visibleCursor, state.randomSeed);
+          }
+          visibleCursor += 1;
+          rawColors[idx] = state.charOverrides[idx] || baseColor;
+        });
+
+        const limit = state.scene === "signature" ? SIGNATURE_LIMIT : CHAT_LIMIT;
+        const maxColorTags = Math.max(1, Math.floor((limit - chars.length) / 7));
+        const finalColors = state.smartMerge
+          ? compressGradientColors(rawColors, state.charOverrides, maxColorTags)
+          : rawColors;
+
+        let code = "";
+        let lastEmittedColor = null;
+        const segments = [];
+
+        chars.forEach((ch, idx) => {
+          if (/\s/.test(ch)) {
+            code += ch;
+            segments.push({ text: ch, color: null });
+            return;
+          }
+          const outputColor = finalColors[idx];
+          if (outputColor !== lastEmittedColor) {
+            code += outputColor;
+            lastEmittedColor = outputColor;
+          }
+          code += ch;
+          segments.push({ text: ch, color: outputColor });
+        });
+
+        return { code, segments };
+      }
+
+      function render() {
+        const { code, segments } = buildResult();
+
+        el.previewArea.innerHTML = "";
+        if (segments.length === 0) {
+          const placeholder = document.createElement("span");
+          placeholder.style.opacity = "0.45";
+          placeholder.textContent = "预览效果将在此显示...";
+          el.previewArea.appendChild(placeholder);
+        } else {
+          segments.forEach((seg) => {
+            if (!seg.color) {
+              el.previewArea.appendChild(document.createTextNode(seg.text));
+            } else {
+              const span = document.createElement("span");
+              span.style.color = seg.color;
+              span.textContent = seg.text;
+              el.previewArea.appendChild(span);
+            }
+          });
+        }
+
+        el.codeArea.textContent = code || "（暂无内容）";
+
+        const len = code.length;
+        const limit = state.scene === "signature" ? SIGNATURE_LIMIT : CHAT_LIMIT;
+        el.charCountText.textContent = `当前总字符数：${len} / ${limit}`;
+        if (len > limit) {
+          el.statusBar.className = "status-bar over-limit";
+          el.limitTip.textContent = `已超出 ${len - limit} 个字符，发送时将被截断`;
+        } else {
+          el.statusBar.className = "status-bar ok";
+          el.limitTip.textContent = `还可输入 ${limit - len} 个字符`;
+        }
+        el.inputHint.textContent = state.scene === "signature"
+          ? "个性签名限 35 字符（含 # 与颜色代码）：纯色最多 28 字，渐变最多 4 字"
+          : "聊天频道实测上限 108 字符（含 # 与颜色代码）：纯色最多约 101 字，渐变最多 13 字";
+      }
+
+      function syncModeUI() {
+        el.solidControls.classList.toggle("hidden", state.mode !== "solid");
+        el.gradientControls.classList.toggle("hidden", state.mode !== "gradient");
+        el.randomControls.classList.toggle("hidden", state.mode !== "random");
+      }
+
+      [el.sceneSignature, el.sceneChat].forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.scene = btn.dataset.scene;
+          el.sceneSignature.classList.toggle("active", state.scene === "signature");
+          el.sceneChat.classList.toggle("active", state.scene === "chat");
+          render();
+        });
+      });
+
+      el.modeRadios.forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (radio.checked) {
+            state.mode = radio.value;
+            syncModeUI();
+            render();
+          }
+        });
+      });
+
+      el.inputText.addEventListener("input", () => {
+        syncOverrides(state.lastText, el.inputText.value);
+        render();
+      });
+
+      el.solidColorPicker.addEventListener("input", (e) => {
+        state.solidColor = e.target.value.toLowerCase();
+        el.solidColorHex.value = state.solidColor;
+        el.solidPreset.value = "";
+        render();
+      });
+
+      el.solidColorHex.addEventListener("input", (e) => {
+        const valid = normalizeHex(e.target.value, null);
+        if (valid) {
+          state.solidColor = valid;
+          el.solidColorPicker.value = valid;
+          el.solidPreset.value = "";
+          render();
+        }
+      });
+
+      el.solidPreset.addEventListener("change", (e) => {
+        if (e.target.value) {
+          state.solidColor = e.target.value.toLowerCase();
+          el.solidColorPicker.value = state.solidColor;
+          el.solidColorHex.value = state.solidColor;
+          render();
+        }
+      });
+
+      el.startColorPicker.addEventListener("input", (e) => {
+        state.startColor = e.target.value.toLowerCase();
+        el.startColorHex.value = state.startColor;
+        render();
+      });
+
+      el.startColorHex.addEventListener("input", (e) => {
+        const valid = normalizeHex(e.target.value, null);
+        if (valid) {
+          state.startColor = valid;
+          el.startColorPicker.value = valid;
+          render();
+        }
+      });
+
+      el.endColorPicker.addEventListener("input", (e) => {
+        state.endColor = e.target.value.toLowerCase();
+        el.endColorHex.value = state.endColor;
+        render();
+      });
+
+      el.endColorHex.addEventListener("input", (e) => {
+        const valid = normalizeHex(e.target.value, null);
+        if (valid) {
+          state.endColor = valid;
+          el.endColorPicker.value = valid;
+          render();
+        }
+      });
+
+      el.gradientPreset.addEventListener("change", (e) => {
+        const [s, end] = e.target.value.split(",");
+        state.startColor = s;
+        state.endColor = end;
+        el.startColorPicker.value = s;
+        el.startColorHex.value = s;
+        el.endColorPicker.value = end;
+        el.endColorHex.value = end;
+        render();
+      });
+
+      el.rerollBtn.addEventListener("click", () => {
+        state.randomSeed += 1;
+        render();
+      });
+
+      el.previewBgSelect.addEventListener("change", (e) => {
+        state.previewTheme = e.target.value;
+        el.previewArea.className = "preview-area " + state.previewTheme;
+      });
+
+      el.smartMergeBtn.addEventListener("click", () => {
+        state.smartMerge = !state.smartMerge;
+        el.smartMergeBtn.classList.toggle("btn-primary", state.smartMerge);
+        el.smartMergeBtn.setAttribute("aria-pressed", String(state.smartMerge));
+        el.smartMergeBtn.textContent = state.smartMerge ? "智能并色：开" : "智能并色";
+        render();
+      });
+
+      el.randomCopyBtn.addEventListener("click", () => {
+        const topic = el.copywritingTopic.value;
+        let pool = topic === "all"
+          ? Object.values(COPYWRITING_BANK).flat()
+          : (COPYWRITING_BANK[topic] || []);
+
+        if (state.scene === "signature" && state.mode === "solid") {
+          const fit = pool.filter((item) => item.length <= 28);
+          if (fit.length > 0) pool = fit;
+        }
+
+        if (pool.length === 0) return;
+        const current = el.inputText.value.trim();
+        const candidates = pool.length > 1 ? pool.filter((item) => item !== current) : pool;
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+        el.inputText.value = picked;
+        state.lastText = picked;
+        state.charOverrides = new Array(Array.from(picked).length).fill(null);
+        render();
+      });
+
+      el.partColorPicker.addEventListener("input", (e) => {
+        state.partColor = e.target.value.toLowerCase();
+        el.partColorHex.value = state.partColor;
+      });
+
+      el.partColorHex.addEventListener("input", (e) => {
+        const valid = normalizeHex(e.target.value, null);
+        if (valid) {
+          state.partColor = valid;
+          el.partColorPicker.value = valid;
+        }
+      });
+
+      el.applyPartColorBtn.addEventListener("click", () => {
+        const text = el.inputText.value;
+        const start16 = el.inputText.selectionStart;
+        const end16 = el.inputText.selectionEnd;
+        if (start16 === end16) {
+          el.partColorHint.textContent = "请先在上方输入框中选中文字";
+          setTimeout(() => { el.partColorHint.textContent = ""; }, 2000);
+          return;
+        }
+        const [startChar, endChar] = utf16RangeToCharRange(text, start16, end16);
+        if (state.charOverrides.length !== Array.from(text).length) {
+          syncOverrides(state.lastText, text);
+        }
+        for (let i = startChar; i < endChar; i += 1) {
+          state.charOverrides[i] = state.partColor;
+        }
+        el.partColorHint.textContent = `已为选中的 ${endChar - startChar} 个字符上色`;
+        setTimeout(() => { el.partColorHint.textContent = ""; }, 2000);
+        render();
+      });
+
+      el.clearPartColorBtn.addEventListener("click", () => {
+        const text = el.inputText.value;
+        const start16 = el.inputText.selectionStart;
+        const end16 = el.inputText.selectionEnd;
+        if (start16 === end16) {
+          state.charOverrides = new Array(Array.from(text).length).fill(null);
+          el.partColorHint.textContent = "已清除全部局部颜色";
+        } else {
+          const [startChar, endChar] = utf16RangeToCharRange(text, start16, end16);
+          for (let i = startChar; i < endChar; i += 1) {
+            state.charOverrides[i] = null;
+          }
+          el.partColorHint.textContent = "已清除选中文字的局部颜色";
+        }
+        setTimeout(() => { el.partColorHint.textContent = ""; }, 2000);
+        render();
+      });
+
+      el.copyBtn.addEventListener("click", async () => {
+        const { code } = buildResult();
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+        } catch {
+          const temp = document.createElement("textarea");
+          temp.value = code;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+        el.copyToast.classList.add("show");
+        setTimeout(() => el.copyToast.classList.remove("show"), 1600);
+      });
+
+      syncModeUI();
+      render();
+    })();
+  </script>
+</body>
+</html>
