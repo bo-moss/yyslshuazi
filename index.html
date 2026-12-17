@@ -560,13 +560,13 @@
       </div>
 
       <div class="panel">
-        <div class="field-header">
-          <span class="label">花字源码</span>
-          <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="field-header" style="flex-wrap: nowrap; gap: 8px;">
+          <span class="label" style="white-space: nowrap;">花字源码</span>
+          <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
             <span id="copyToast" class="copy-toast">已复制</span>
             <button type="button" class="help-icon" id="helpTip" aria-label="智能并色说明" data-tip="智能合并肉眼相近的相邻色号，减少字符数">?</button>
-            <button type="button" class="btn" id="smartMergeBtn" aria-pressed="false" title="合并肉眼相近的相邻色号以减少字符数">智能并色</button>
-            <button type="button" class="btn btn-primary" id="copyBtn">一键复制</button>
+            <button type="button" class="btn" style="padding: 6px 10px; font-size: 13px;" id="smartMergeBtn" aria-pressed="false" title="合并肉眼相近的相邻色号以减少字符数">智能并色</button>
+            <button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;" id="copyBtn">一键复制</button>
           </div>
         </div>
         <div id="codeArea" class="code-area"></div>
