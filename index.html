@@ -263,9 +263,10 @@
       content: attr(data-tip);
       position: absolute;
       bottom: calc(100% + 8px);
-      right: -8px;
+      left: -8px;
+      right: auto;
       width: max-content;
-      max-width: 220px;
+      max-width: min(220px, 70vw);
       padding: 6px 10px;
       border-radius: 6px;
       background: #1f2937;
