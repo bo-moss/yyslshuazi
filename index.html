@@ -534,7 +534,7 @@
           <span class="label">花字源码</span>
           <div style="display: flex; align-items: center; gap: 8px;">
             <span id="copyToast" class="copy-toast">已复制</span>
-            <span class="help-icon" title="智能合并邻近色">?</span>
+            <span class="help-icon" id="helpTip" data-tip="智能合并肉眼相近的相邻色号，减少字符数">?</span>
             <button type="button" class="btn" id="smartMergeBtn" aria-pressed="false" title="合并肉眼相近的相邻色号以减少字符数">智能并色</button>
             <button type="button" class="btn btn-primary" id="copyBtn">一键复制</button>
           </div>
@@ -957,6 +957,14 @@
       el.previewBgSelect.addEventListener("change", (e) => {
         state.previewTheme = e.target.value;
         el.previewArea.className = "preview-area " + state.previewTheme;
+      });
+
+      document.getElementById("helpTip")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        e.currentTarget.classList.toggle("is-open");
+      });
+      document.addEventListener("click", () => {
+        document.getElementById("helpTip")?.classList.remove("is-open");
       });
 
       el.smartMergeBtn.addEventListener("click", () => {
